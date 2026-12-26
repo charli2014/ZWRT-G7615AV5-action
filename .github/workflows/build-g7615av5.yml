@@ -118,6 +118,9 @@ jobs:
           fi
           echo "--- 已选设备 ---"
           grep -E '^CONFIG_TARGET_zte.*DEVICE_.*=y$' .config
+          grep -q '^CONFIG_CCACHE=y$' .config \
+            || { echo "::error::CONFIG_CCACHE 未生效（需同时设置 CONFIG_DEVEL=y）"; exit 1; }
+          echo "ccache: $(grep '^CONFIG_CCACHE=y$' .config)"
           grep '^CONFIG_PACKAGE_' .config | grep '=y$' \
             | sed 's/^CONFIG_PACKAGE_//;s/=y$//' | sort > "$GITHUB_WORKSPACE/selected-packages.txt"
           echo "本次选中的包数量: $(wc -l < "$GITHUB_WORKSPACE/selected-packages.txt")"
