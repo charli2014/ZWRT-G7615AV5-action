@@ -39,5 +39,6 @@ Artifact 名：`zwrt-g7615av5-<run_number>-<上游短SHA>`。
 ## 说明
 
 - 本仓库为**普通公开仓库（非 fork）**，没有 forked from 标记，上游不会覆盖它。
+- 编译缓存：工作流自动缓存 `src/dl`（源码包）与 `src/.ccache`（ccache 编译对象，上限 2 GB），改配置加包后同源码版本可大幅复用；缓存 key 按上游短 SHA + 配置哈希区分，前缀回退。
 - 源码请见上游 [`fxfall/ZWRT`](https://github.com/fxfall/ZWRT)；上游更新只需重跑 workflow（或固定 `source_ref`）。
 - 刷机有风险，请先备份原厂全部分区，并确认固件 SHA256。

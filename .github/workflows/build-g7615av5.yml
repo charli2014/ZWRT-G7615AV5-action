@@ -73,6 +73,15 @@ jobs:
           echo "ref:  $REF"
           git log -1 --format='commit %H%nAuthor: %an%nDate:   %ad%n%n    %s' --date=short
 
+      - name: Cache ccache objects
+        uses: actions/cache@v4
+        with:
+          path: src/.ccache
+          key: ccache-${{ runner.os }}-${{ env.SOURCE_SHORT }}-${{ hashFiles('configs/g7615av5.config') }}
+          restore-keys: |
+            ccache-${{ runner.os }}-${{ env.SOURCE_SHORT }}-
+            ccache-${{ runner.os }}-
+
       - name: Install build dependencies
         run: |
           sudo apt-get update -y
@@ -126,6 +135,13 @@ jobs:
           cd src
           make download -j"$(nproc)" || { echo "::warning::首次下载有失败，重试一次"; make download -j4; }
 
+      - name: Prepare ccache
+        run: |
+          mkdir -p src/.ccache
+          export CCACHE_DIR="$PWD/src/.ccache"
+          ccache --max-size=2G
+          ccache --zero-stats
+
       - name: Compile firmware
         run: |
           set -o pipefail
@@ -135,6 +151,12 @@ jobs:
             tail -n 120 build.log
             exit 1
           }
+
+      - name: ccache statistics
+        if: always()
+        run: |
+          export CCACHE_DIR="$PWD/src/.ccache"
+          ccache --show-stats || true
 
       - name: Collect outputs
         run: |
