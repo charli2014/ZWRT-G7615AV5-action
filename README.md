@@ -8,7 +8,7 @@
 | 文件 | 说明 |
 |---|---|
 | `.github/workflows/build-g7615av5.yml` | 云编译工作流：拉源码 → 装依赖 → `feeds` → `make defconfig` → 断言只选中 `zte_g7615av5` → `make download` → `make -j` → 收集 `*g7615av5*` 产物 |
-| `configs/g7615av5.config` | 构建种子配置：前三行锁定机型（勿改），下方为可选 LuCI 插件的注释开关 |
+| `configs/g7615av5.config` | 构建种子配置：前三行锁定机型（勿改）；显式列入 `package/fxfall`、`package/zte` 中支持 G7615AV5 的全部包及其依赖（剔除不适用/冲突项，原因写在文件末尾） |
 
 ## 触发编译
 
@@ -34,7 +34,7 @@ Artifact 名：`zwrt-g7615av5-<run_number>-<上游短SHA>`。
 ## 调整功能
 
 编辑 `configs/g7615av5.config`（网页或本地改完 push 到 `main`）：
-前三行设备配置不动；需要的插件取消注释，例如 `CONFIG_PACKAGE_luci-app-prism=y`，其余 `CONFIG_PACKAGE_luci-app-*=y` 可自行按包名添加。再手动 Run workflow。
+前三行设备配置不动；要增删功能，在对应分组增删 `CONFIG_PACKAGE_<包名>=y` 行（依赖一般由 `make defconfig` 自动补齐，关键的直接依赖已显式列出）。再手动 Run workflow。
 
 ## 说明
 
