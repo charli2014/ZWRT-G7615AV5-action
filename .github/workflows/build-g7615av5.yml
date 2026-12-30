@@ -88,7 +88,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             ack antlr3 asciidoc autoconf automake autopoint binutils bison build-essential \
             bzip2 ccache clang cmake cpio curl device-tree-compiler file flex gawk gettext \
-            git gnutls-dev gperf haveged help2man intltool kmod libelf-dev libglib2.0-dev \
+            git gnutls-dev gperf haveged help2man intltool kmod libclang-dev libelf-dev libglib2.0-dev \
             libgmp3-dev libltdl-dev libmpc-dev libmpfr-dev libncurses-dev libpython3-dev \
             libreadline-dev libssl-dev libtool libyaml-dev libz-dev lld llvm mkisofs \
             ninja-build openssl p7zip p7zip-full patch pkgconf python3 python3-pip \
@@ -101,6 +101,16 @@ jobs:
           cd src
           ./scripts/feeds update -a
           ./scripts/feeds install -a
+
+      - name: Use prebuilt Rust host toolchain
+        run: |
+          set -euo pipefail
+          # Feed pins rust 1.96.0 with llvm.download-ci-llvm=true, whose CI
+          # LLVM artifacts now 404. Replace rust/host with a prebuilt 1.96.1
+          # toolchain installer (see configs/rust-prebuilt.mk).
+          test -f configs/rust-prebuilt.mk
+          cp configs/rust-prebuilt.mk src/feeds/packages/lang/rust/Makefile
+          head -20 src/feeds/packages/lang/rust/Makefile
 
       - name: Configure (G7615AV5 only)
         run: |
@@ -152,6 +162,8 @@ jobs:
           make -j"$(nproc)" 2>&1 | tee build.log || {
             echo "::error::编译失败，日志末尾 120 行："
             tail -n 120 build.log
+            echo "=== 最近 30 分钟修改的构建日志 ==="
+            find logs -type f -mmin -30 2>/dev/null | tail -n 30 || true
             exit 1
           }
 
@@ -160,6 +172,17 @@ jobs:
         run: |
           export CCACHE_DIR="$PWD/src/.ccache"
           ccache --show-stats || true
+
+      - name: Upload build logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zwrt-g7615av5-logs-${{ github.run_number }}
+          path: |
+            src/build.log
+            src/logs/**
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Collect outputs
         run: |
