@@ -20,6 +20,7 @@ PKG_RELEASE:=1
 PKG_HOST_ONLY:=1
 
 include $(INCLUDE_DIR)/host-build.mk
+include $(INCLUDE_DIR)/package.mk
 
 RUST_VER:=1.96.1
 RUST_DIST_URL:=https://static.rust-lang.org/dist

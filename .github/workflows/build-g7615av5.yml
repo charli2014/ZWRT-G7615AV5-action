@@ -162,6 +162,11 @@ jobs:
           make -j"$(nproc)" 2>&1 | tee build.log || {
             echo "::error::编译失败，日志末尾 120 行："
             tail -n 120 build.log
+            failed_pkg="$(grep -oE 'ERROR: package/[^ ]+ failed to build' build.log | tail -n 1 | awk '{print $2}')"
+            if [ -n "$failed_pkg" ]; then
+              echo "=== 重新单独编译失败包以获取详细日志: $failed_pkg (V=s, 末尾 200 行) ==="
+              make -j1 V=s "$failed_pkg/compile" 2>&1 | tail -n 200 || true
+            fi
             echo "=== 最近 30 分钟修改的构建日志 ==="
             find logs -type f -mmin -30 2>/dev/null | tail -n 30 || true
             exit 1
