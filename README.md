@@ -1,7 +1,7 @@
 # ZWRT-G7615AV5-action
 
 只存**构建配方**的 GitHub Actions 仓库：不保存源码，每次运行在 runner 上从
-[`fxfall/ZWRT`](https://github.com/fxfall/ZWRT)（`next`）拉取源码，只为 **ZTE ZXHN G7615AV5** 云编译 ZWRT 固件。
+[`fxfall/ZWRT`](https://github.com/fxfall/ZWRT)（`master`）拉取源码，只为 **ZTE ZXHN G7615AV5** 云编译 ZWRT 固件。
 
 ## 仓库里的文件
 
@@ -16,7 +16,7 @@
 
 | 输入 | 说明 |
 |---|---|
-| `source_ref` | 要拉取的 `fxfall/ZWRT` 版本：分支名 / 标签 / 完整 40 位 SHA；**留空 = 跟随 `next` 最新** |
+| `source_ref` | 要拉取的 `fxfall/ZWRT` 版本：分支名 / 标签 / 完整 40 位 SHA；**留空 = 跟随 `master` 最新** |
 | `release_tag` | 可选，填如 `v1.0.0` 则同时创建 GitHub Release；留空只上传 artifact |
 
 也可以推 `v*` 标签自动触发。首次构建约 60–100 分钟。

@@ -1,13 +1,13 @@
 name: Build ZWRT G7615AV5 firmware
 
 # 本仓库只存「构建配方」：这个 workflow + configs/g7615av5.config，不放源码。
-# 每次运行在 runner 上从 fxfall/ZWRT 拉取源码（默认 next 最新），只编 G7615AV5。
+# 每次运行在 runner 上从 fxfall/ZWRT 拉取源码（默认 master 最新），只编 G7615AV5。
 
 on:
   workflow_dispatch:
     inputs:
       source_ref:
-        description: "fxfall/ZWRT 源码 ref（分支 / 标签 / 完整 40 位 commit SHA）；留空 = next 最新"
+        description: "fxfall/ZWRT 源码 ref（分支 / 标签 / 完整 40 位 commit SHA）；留空 = master 最新"
         required: false
         default: ""
         type: string
@@ -25,7 +25,7 @@ permissions:
 
 env:
   SOURCE_REPO: https://github.com/fxfall/ZWRT.git
-  DEFAULT_REF: next
+  DEFAULT_REF: master
 
 concurrency:
   group: build-g7615av5-${{ github.ref }}
